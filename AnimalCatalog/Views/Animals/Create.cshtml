@@ -1,0 +1,37 @@
+﻿@model AnimalCatalog.Models.AnimalDetailDto
+
+@{
+    ViewData["Title"] = "Добавить животное";
+}
+
+<h1>Добавить новое животное</h1>
+
+
+<form asp-action="Create" enctype="multipart/form-data" method="post">
+    <div>
+        <h6>Имя:</h6>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div>
+        <h6>Вид:</h6>
+        <input asp-for="Species" class="form-control" />
+    </div>
+    <div>
+        <h6>Гендер:</h6>
+        <input asp-for="Gender" class="form-control" />
+    </div>
+    <div>
+        <h6>День рождения:</h6>
+        <input asp-for="BirthDate" class="form-control" type="date" />
+    </div>
+    <div>
+        <h6>Описание:</h6>
+        <input asp-for="Description" class="form-control" />
+    </div>
+    <div>
+        <h6>Фото:</h6>
+        <input name="PhotoPath" class="form-control-file" type="file"/>
+    </div>
+
+    <button>Сохранить</button>
+</form>

@@ -1,0 +1,83 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+<div ng-app="AnimalApp" ng-controller="CreateCtrl">
+    <h1 >{{ title }}</h1>
+    <form ng-submit="saveAnimal()">
+        <label>Имя:</label>
+        <input type="text" ng-model="animal.name" required /><br />
+
+        <label>Вид:</label>
+        <input type="text" ng-model="animal.species" required /><br />
+
+        <label>Пол:</label>
+        <select ng-model="animal.Gender" required>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select><br />
+
+        <label>Дата рождения:</label>
+        <input type="date" ng-model="animal.birthDate" /><br />
+
+        <label>Описание:</label>
+        <textarea ng-model="animal.Description"></textarea><br />
+
+        <label>Фото:</label>
+        <input type="file" file-model="animal.photoFile" /><br />
+
+        <button type="submit">Сохранить</button>
+    </form>
+</div>
+<script>
+    angular.module('AnimalApp', [])
+        .directive('fileModel', ['$parse', function($parse) {
+            return {
+                restrict: 'A',
+                link: function (scope, element, attrs) {
+                    var model = $parse(attrs.fileModel);
+                    var modelSetter = model.assign;
+
+                    element.bind('change', function() {
+                        scope.$apply(function() {
+                            modelSetter(scope, element[0].files[0]);
+                        });
+                    });
+                }
+            };
+        }])
+        .controller('CreateCtrl', ['$scope', '$http', function ($scope, $http) {
+            $scope.title = "Добавиь новое животное.";
+            $scope.animal = {};
+
+            $scope.saveAnimal = function () {
+                var animalData = {
+                    Name: $scope.animal.name,
+                    Species: $scope.animal.species,
+                    Gender: $scope.animal.gender,
+                    BirthDate: $scope.animal.birthDate,
+                    Description: $scope.animal.description
+                };
+                $http.post('/api/Animals/CreateAnimal', animalData)
+                    .then(function(response){
+                        var animalId = response.data;
+
+                        if ($scope.animal.photoFile){
+                            var formData = new FormData();
+                            formData.append("uploadFile", $scope.animal.photoFile);
+                            formData.append("animalId", animalId);
+
+                            $http.post('/api/Animals/UploadImages', formData, {
+                                transformRequest: angular.identity,
+                                headers: { 'Content-Type': undefined }
+                            });
+                        }
+                        else {
+                            alert("Животное добавлено без фото.");
+                        }
+                    });
+            }
+        }]);
+</script>

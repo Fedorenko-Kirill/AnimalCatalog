@@ -1,0 +1,41 @@
+﻿<div ng-app="DetailsAngular" ng-controller="DetailsCtrl">
+    <h1>AnimalDetailsAngular</h1>
+    <div ng-if ="animal">
+        <dl class="row">
+            <dt class="col-sm-2">Имя:</dt>
+            <dd class="col-sm-10">{{animal.name}}</dd>
+
+            <dt class="col-sm-2">Вид животного:</dt>
+            <dd class="col-sm-10">{{animal.species}}</dd>
+
+            <dt class="col-sm-2">Пол:</dt>
+            <dd class="col-sm-10">{{animal.genderString}}</dd>
+
+            <dt class="col-sm-2">Дата рождения:</dt>
+            <dd class="col-sm-10">{{animal.birthDate}}</dd>
+
+            <dt class="col-sm-2">Описание:</dt>
+            <dd class="col-sm-10">{{animal.description}}</dd>
+
+            <dt class="col-sm-2">Фото:</dt>
+            <dd class="col-sm-10">
+                <img ng-src="{{animal.photoPath}}" alt="Фото животного" style="max-width: 100%; height: auto;">
+            </dd>
+            
+        </dl>
+    </div>
+</div>
+
+<script>
+    angular.module('DetailsAngular', [])
+        .controller('DetailsCtrl', ['$scope', '$http', function ($scope, $http) {
+            const pathArray = window.location.pathname.split('/');
+            const animalId = pathArray[pathArray.length - 1];
+
+            $http.get('/api/Animals/' + animalId)
+                    .then(function(response) {
+                        $scope.animal = response.data;
+                    });
+        }]);
+
+</script>

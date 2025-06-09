@@ -1,0 +1,33 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+<div ng-app="AnimalApp" ng-controller="MainCtrl">
+    <h1>AnimalCatalog</h1>
+    <div id="grid1"
+         ui-grid="gridOptions"
+         class="grid">
+     </div>
+
+</div>
+<script>
+    angular.module('AnimalApp',  ['ui.grid'])
+        .controller('MainCtrl', ['$scope', '$http', function($scope, $http) {
+            $scope.gridOptions = {
+                enableFiltering: true,
+                columnDefs: [
+                    { field: 'id', displayName: 'Id', cellTemplate: '<a href="/Animals/Details/{{row.entity.id}}">{{row.entity.id}}</a>'},
+                    { field: 'name', displayName: 'Имя', cellTemplate: '<a href="/Animals/DetailsAngular/{{row.entity.id}}">{{row.entity.name}}</a>'},
+                    { field: 'species', displayName: 'Вид животного' },
+                    { field: 'gender', displayName: 'Пол животного', filter: {type: 'select', selectOptions: [ { value: '1', label: 'male' }, { value: '2', label: 'female' }]}}
+                ],
+                data: []
+            };
+
+            $http.get('/api/Animals')
+                .then(function(response) {
+                    $scope.gridOptions.data = response.data;
+                });
+        }]);
+</script>
