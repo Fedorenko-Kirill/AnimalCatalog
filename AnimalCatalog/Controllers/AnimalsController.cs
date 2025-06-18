@@ -62,9 +62,28 @@ namespace AnimalCatalog.Controllers
 
         [Route("api/Animals")]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AnimalDto>>> GetAll()
+        public async Task<ActionResult<IEnumerable<AnimalDto>>> GetAll(int loadedCount, int? id, string? name, string? species, Gender? gender )
         {
-            return await _context.Animals
+            var query = _context.Animals.AsQueryable();
+            if (id.HasValue)
+            {
+                query = query.Where(l => l.Id == id.Value);
+            }
+            if(!string.IsNullOrEmpty(name))
+            {
+                query = query.Where(l => l.Name.Contains(name));
+            }
+            if (!string.IsNullOrEmpty(species))
+            {
+                query = query.Where(l => l.Species.Contains(species));
+            }
+            if (gender.HasValue)
+            {
+                query = query.Where(l => l.Gender == gender.Value);
+            }
+            query = query.OrderBy(a => a.Id);
+
+            return await query
                 .Select(a => new AnimalDto
                 {
                     Id = a.Id,
@@ -72,6 +91,8 @@ namespace AnimalCatalog.Controllers
                     Species = a.Species,
                     Gender = a.Gender
                 })
+                .Skip(loadedCount)
+                .Take(20)
                 .ToListAsync();
         }
 

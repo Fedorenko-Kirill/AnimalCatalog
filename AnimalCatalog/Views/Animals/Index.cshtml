@@ -7,27 +7,76 @@
     <h1>AnimalCatalog</h1>
     <div id="grid1"
          ui-grid="gridOptions"
-         class="grid">
+         class="grid"
+         ui-grid-infinite-scroll>
      </div>
 
 </div>
 <script>
-    angular.module('AnimalApp',  ['ui.grid'])
+    angular.module('AnimalApp',  ['ui.grid', 'ui.grid.infiniteScroll'])
         .controller('MainCtrl', ['$scope', '$http', function($scope, $http) {
+            $scope.pageSize = 20;
+            $scope.loadedCount = 0;
+
             $scope.gridOptions = {
                 enableFiltering: true,
+                infiniteScrollDown: true,
                 columnDefs: [
                     { field: 'id', displayName: 'Id', cellTemplate: '<a href="/Animals/Details/{{row.entity.id}}">{{row.entity.id}}</a>'},
                     { field: 'name', displayName: 'Имя', cellTemplate: '<a href="/Animals/DetailsAngular/{{row.entity.id}}">{{row.entity.name}}</a>'},
                     { field: 'species', displayName: 'Вид животного' },
-                    { field: 'gender', displayName: 'Пол животного', filter: {type: 'select', selectOptions: [ { value: '1', label: 'male' }, { value: '2', label: 'female' }]}}
+                    { field: 'gender', displayName: 'Пол животного', filter: {type: 'select', selectOptions: [ { value: 0, label: 'male' }, { value: 1, label: 'female' }, { value: 2, label: 'other' }]}}
                 ],
-                data: []
+                data: [],
+                infiniteScrollRowsFromEnd: 20,
+                onRegisterApi: function(gridApi) {
+                    $scope.gridApi = gridApi;
+                    gridApi.infiniteScroll.on.needLoadMoreData($scope, getDataDown);
+                    $scope.gridApi.core.on.filterChanged($scope, function() {
+                        let filters = [];
+                        for (let column of $scope.gridApi.grid.columns){
+                            if (column.enableFiltering && column.filters[0] && column.filters[0].term && column.filters[0].term.length > 0) {
+                                filters.push(
+                                    {
+                                        name: column.name,
+                                        value: column.filters[0].term
+                                    }
+                                )
+                            }
+                        }
+                        $scope.loadedCount = 0;
+                        $scope.gridOptions.data = [];
+                        getDataDown(filters);
+                    });
+                }
             };
+            function getDataDown(filters) {
+                let params = {
+                    loadedCount: $scope.loadedCount
+                };
+                if (filters) {
+                    for (let f of filters) {
+                        params[f.name]= f.value;
+                    }
+                }
+                return $http.get('api/Animals', { params: params })
+                    .then(function(response) {
+                        let newData = response.data;
 
-            $http.get('/api/Animals')
-                .then(function(response) {
-                    $scope.gridOptions.data = response.data;
-                });
+                        if(newData.length > 0){
+                            $scope.gridOptions.data = $scope.gridOptions.data.concat(newData);
+                            $scope.loadedCount += newData.length;
+
+                            $scope.gridApi.infiniteScroll.dataLoaded();
+                        } else {
+                            $scope.gridApi.infiniteScroll.dataLoaded(false, false);
+                            $scope.allDataLoaded = true;
+                        }
+                    })
+                    .catch(function() {
+                        $scope.gridApi.infiniteScroll.dataLoaded();
+                    });
+            }
+            getDataDown();
         }]);
 </script>
