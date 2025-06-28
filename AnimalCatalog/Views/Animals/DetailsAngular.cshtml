@@ -17,6 +17,9 @@
             <dt class="col-sm-2">Описание:</dt>
             <dd class="col-sm-10">{{animal.description}}</dd>
 
+            <dt class="col-sm-2">Обитает:</dt>
+            <dd class="col-sm-10">{{animal.habitatType}}</dd>
+
             <dt class="col-sm-2">Фото:</dt>
             <dd class="col-sm-10">
                 <img ng-src="{{animal.photoPath}}" alt="Фото животного" style="max-width: 100%; height: auto;">
@@ -35,6 +38,10 @@
             $http.get('/api/Animals/' + animalId)
                     .then(function(response) {
                         $scope.animal = response.data;
+                    });
+            $http.get('/api/Habitats')
+                    .then(function(response) {
+                        $scope.habitat = response.data;
                     });
         }]);
 

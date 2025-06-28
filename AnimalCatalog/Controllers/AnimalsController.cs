@@ -1,5 +1,6 @@
 ﻿using AnimalCatalog.Data;
 using AnimalCatalog.Models;
+using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,6 +55,7 @@ namespace AnimalCatalog.Controllers
             return View(vm);
         }
 
+
         [HttpGet]
         public IActionResult CreateAngular()
         {
@@ -95,12 +97,19 @@ namespace AnimalCatalog.Controllers
                 .Take(20)
                 .ToListAsync();
         }
-
+        [Route("api/Habitats")]
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Habitat>>> GetHabitats()
+        {
+            return await _context.Habitats.ToListAsync();
+        }
         [Route("api/Animals/{id}")]
         [HttpGet]
         public async Task<ActionResult<AnimalDetailViewModel>> GetById(int id)
         {
-            var animal = await _context.Animals.FindAsync(id);
+            var animal = await _context.Animals
+                .Include(a => a.Habitat)
+                .FirstOrDefaultAsync(a => a.Id == id);
 
             if (animal == null)
             {
@@ -115,7 +124,9 @@ namespace AnimalCatalog.Controllers
                 GenderString = animal.Gender.ToString(),
                 BirthDate = animal.BirthDate,
                 Description = animal.Description,
-                PhotoPath = animal.PhotoPath
+                PhotoPath = animal.PhotoPath,
+                HabitatId = animal.HabitatId,
+                HabitatType = animal.Habitat?.Type
             };
 
         }
@@ -124,6 +135,10 @@ namespace AnimalCatalog.Controllers
         [HttpPost]
         public async Task<ActionResult<AnimalDto>> Create([FromBody] AnimalDetailDto animalDto)
         {
+            if (animalDto.HabitatId.HasValue && animalDto.HabitatId.Value > 0)
+            {
+                var habitat = await _context.Habitats.FindAsync(animalDto.HabitatId.Value);
+            }
             var animal = new Animal
             {
                 Name = animalDto.Name,
@@ -131,7 +146,8 @@ namespace AnimalCatalog.Controllers
                 Gender = animalDto.Gender,
                 BirthDate = animalDto.BirthDate,
                 Description = animalDto.Description,
-                PhotoPath = animalDto.PhotoPath
+                PhotoPath = animalDto.PhotoPath,
+                HabitatId = animalDto.HabitatId
             };
 
             _context.Animals.Add(animal);

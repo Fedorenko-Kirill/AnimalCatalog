@@ -10,5 +10,7 @@
         public string? Description { get; set; }
         public IFormFile? PhotoFile { get; set; }
         public string? PhotoPath { get; set; }
+        public int? HabitatId { get; set; }
+        public string? HabitatType { get; set; }
     }
 }

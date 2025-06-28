@@ -13,17 +13,20 @@
         <input type="text" ng-model="animal.species" required /><br />
 
         <label>Пол:</label>
-        <select ng-model="animal.Gender" required>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
+        <select ng-model="animal.gender" required>
+            <option value="0">Male</option>
+            <option value="1">Female</option>
+            <option value="2">Other</option>
         </select><br />
 
         <label>Дата рождения:</label>
         <input type="date" ng-model="animal.birthDate" /><br />
 
         <label>Описание:</label>
-        <textarea ng-model="animal.Description"></textarea><br />
+        <textarea ng-model="animal.description"></textarea><br />
+
+        <label>Среда обитания:</label>
+        <input type="number" ng-model="animal.habitatId" /><br />
 
         <label>Фото:</label>
         <input type="file" file-model="animal.photoFile" /><br />
@@ -49,17 +52,25 @@
             };
         }])
         .controller('CreateCtrl', ['$scope', '$http', function ($scope, $http) {
-            $scope.title = "Добавиь новое животное.";
+            $scope.title = "Добавть новое животное.";
             $scope.animal = {};
+            $scope.habitat =[];
+
+            $http.get('/api/Habitats').then(function(response) {
+                $scope.habitats = response.data;
+            });
 
             $scope.saveAnimal = function () {
+
                 var animalData = {
-                    Name: $scope.animal.name,
-                    Species: $scope.animal.species,
-                    Gender: $scope.animal.gender,
-                    BirthDate: $scope.animal.birthDate,
-                    Description: $scope.animal.description
+                    name: $scope.animal.name,
+                    species: $scope.animal.species,
+                    gender: parseInt($scope.animal.gender),
+                    birthDate: $scope.animal.birthDate,
+                    description: $scope.animal.description,
+                    habitatId: $scope.animal.habitatId ? parseInt($scope.animal.habitatId) : null
                 };
+
                 $http.post('/api/Animals/CreateAnimal', animalData)
                     .then(function(response){
                         var animalId = response.data;

@@ -52,7 +52,7 @@ namespace AnimalCatalog.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Animals");
+                    b.ToTable("Animals", (string)null);
                 });
 #pragma warning restore 612, 618
         }
