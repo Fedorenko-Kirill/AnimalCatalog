@@ -26,8 +26,9 @@
         <textarea ng-model="animal.description"></textarea><br />
 
         <label>Среда обитания:</label>
-        <input type="number" ng-model="animal.habitatId" /><br />
-
+        <select ng-model="animal.habitatId" required>
+            <option ng-repeat="habitat in habitats" value="{{habitat.id}}">{{habitat.type}}</option>
+        </select>
         <label>Фото:</label>
         <input type="file" file-model="animal.photoFile" /><br />
 
