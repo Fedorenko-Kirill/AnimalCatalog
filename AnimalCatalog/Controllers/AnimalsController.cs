@@ -64,14 +64,14 @@ namespace AnimalCatalog.Controllers
 
         [Route("api/Animals")]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AnimalDto>>> GetAll(int loadedCount, int? id, string? name, string? species, Gender? gender )
+        public async Task<ActionResult<IEnumerable<AnimalDto>>> GetAll(int loadedCount, int? id, string? name, string? species, Gender? gender)
         {
             var query = _context.Animals.AsQueryable();
             if (id.HasValue)
             {
                 query = query.Where(l => l.Id == id.Value);
             }
-            if(!string.IsNullOrEmpty(name))
+            if (!string.IsNullOrEmpty(name))
             {
                 query = query.Where(l => l.Name.Contains(name));
             }
@@ -103,6 +103,16 @@ namespace AnimalCatalog.Controllers
         {
             return await _context.Habitats.ToListAsync();
         }
+
+        [HttpPost]
+        [Route("api/Habitats")]
+        public async Task<ActionResult<Habitat>> CreateHabitat([FromBody] Habitat habitat)
+        {
+            _context.Habitats.Add(habitat);
+            await _context.SaveChangesAsync();
+            return habitat;
+        }
+
         [Route("api/Animals/{id}")]
         [HttpGet]
         public async Task<ActionResult<AnimalDetailViewModel>> GetById(int id)
