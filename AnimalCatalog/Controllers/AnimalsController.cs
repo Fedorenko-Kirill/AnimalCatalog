@@ -99,18 +99,29 @@ namespace AnimalCatalog.Controllers
         }
         [Route("api/Habitats")]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Habitat>>> GetHabitats()
+        public async Task<ActionResult<IEnumerable<HabitatDto>>> GetHabitats()
         {
-            return await _context.Habitats.ToListAsync();
+            return await _context.Habitats
+                .Select(a => new HabitatDto
+                {
+                    Id = a.Id,
+                    Type = a.Type
+                })
+                .ToListAsync();
         }
 
         [HttpPost]
         [Route("api/Habitats")]
-        public async Task<ActionResult<Habitat>> CreateHabitat([FromBody] Habitat habitat)
+        public async Task<ActionResult<HabitatDto>> CreateHabitat([FromBody] HabitatCreateDto habitatDto)
         {
+            var habitat = new Habitat { Type = habitatDto.Type };
             _context.Habitats.Add(habitat);
             await _context.SaveChangesAsync();
-            return habitat;
+            return new HabitatDto
+            {
+                Id = habitat.Id,
+                Type = habitat.Type
+            };
         }
 
         [Route("api/Animals/{id}")]
